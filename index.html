@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1c" />
+  <title>HustleGram v14</title>
+  <style>
+    :root {
+      --bg: #0b0f1c;
+      --panel: #13192d;
+      --panel-2: #1a223b;
+      --border: rgba(255,255,255,0.09);
+      --text: #f3f5ff;
+      --muted: #9aa4c7;
+      --accent: #5b5ce6;
+      --accent-2: #18b57d;
+      --danger: #e05260;
+      --mine: #5b5ce6;
+      --theirs: #1d243b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+    .app {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11,15,28,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .count-pill {
+      background: var(--accent-2);
+      color: #06140e;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .subbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-btn.active { border-color: var(--accent); background: rgba(91,92,230,0.22); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); display: inline-block; }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+    .msg-row.mine { justify-content: flex-end; }
+    .msg-row.theirs { justify-content: flex-start; }
+
+    .msg-bubble {
+      max-width: min(82%, 520px);
+      border-radius: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      word-break: break-word;
+    }
+    .msg-row.mine .msg-bubble {
+      background: var(--mine);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.theirs .msg-bubble {
+      background: var(--theirs);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .msg-author { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .avatar-mini {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; overflow: hidden;
+    }
+    .avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .msg-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      border: none;
+      background: rgba(0,0,0,0.22);
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .reactions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .react-chip {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.18);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .forwarded-tag {
+      font-size: 11px;
+      font-style: italic;
+      opacity: 0.85;
+      border-left: 2px solid rgba(255,255,255,0.5);
+      padding-left: 6px;
+    }
+
+    .composer-wrap {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-row { display: flex; gap: 6px; overflow-x: auto; }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .composer input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 10px 14px;
+      outline: none;
+    }
+    .send-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rec-active { background: var(--danger) !important; }
+
+    .emoji-popover {
+      display: none;
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 380px);
+      z-index: 50;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+    }
+    .emoji-popover.open { display: block; }
+    emoji-picker { width: 100%; height: 340px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal input, .modal select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-secondary {
+      border: 1px solid var(--border); background: var(--panel-2);
+      border-radius: 10px; padding: 8px 12px; cursor: pointer;
+    }
+    .btn-primary {
+      border: none; background: var(--accent); color: #fff;
+      border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #1c2541; color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px;
+      z-index: 100; display: none;
+    }
+    .toast.show { display: block; }
+
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.24);
+      border: 1px solid rgba(255,255,255,0.16);
+      text-decoration: none;
+      color: inherit;
+    }
+    .file-card-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .file-name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-sub { font-size: 11px; opacity: 0.8; }
+    .dl-pill {
+      background: var(--accent-2);
+      color: #06140e;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    #jitsiBox iframe { width: 100%; height: 340px; border: 0; border-radius: 12px; }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b5ce6'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-size='28' font-weight='700'%3EHG%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22HustleGram%22%2C%22short_name%22%3A%22HustleGram%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f1c%22%2C%22theme_color%22%3A%22%235b5ce6%22%7D" />
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="badge">HG</span>
+          <span>HustleGram</span>
+          <span class="chip-btn" id="sessionBadge">v14</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="chip-btn" id="apkBtn">APK</button>
+          <button class="chip-btn" id="permsBtn">Permissions</button>
+          <button class="chip-btn" id="authBtn">Sign In</button>
+        </div>
+      </div>
+
+      <nav class="pill-nav">
+        <button class="tab-btn active" data-tab="public">Public Chat</button>
+        <button class="tab-btn" data-tab="dms">DMs <span class="count-pill" id="dmUnread">0</span></button>
+        <button class="tab-btn" data-tab="channels">Channels</button>
+        <button class="tab-btn" data-tab="statuses">Statuses</button>
+        <button class="tab-btn" data-tab="calls">Calls (30)</button>
+      </nav>
+
+      <div class="subbar">
+        <button class="chip-btn" id="pinChip">📌 <span id="pinText">Welcome to HustleGram!</span></button>
+        <button class="chip-btn" id="voiceCallBtn">📞 Voice</button>
+        <button class="chip-btn" id="videoCallBtn">🎥 Video</button>
+        <span class="chip-btn"><span class="status-dot"></span> <span id="syncStatus">Syncing…</span></span>
+      </div>
+    </header>
+
+    <div id="dmBar" class="subbar" style="display:none;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel);">
+      <span>DM with:</span>
+      <input id="dmPeerInput" type="text" placeholder="@handle" style="flex:1;min-width:120px;border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:4px 10px;" />
+      <button class="chip-btn" id="dmPeerSetBtn" type="button">Open Thread</button>
+    </div>
+    <main id="feed" class="feed"></main>
+
+    <div class="composer-wrap">
+      <div class="quick-row">
+        <button class="chip-btn quick-msg" data-q="On my way 🚀">On my way 🚀</button>
+        <button class="chip-btn quick-msg" data-q="Sharp 💯">Sharp 💯</button>
+        <button class="chip-btn quick-msg" data-q="Drop the link 🔥">Drop the link 🔥</button>
+        <button class="chip-btn quick-msg" data-q="Voice note next 🎙️">Voice note next 🎙️</button>
+      </div>
+      <div class="composer">
+        <button class="chip-btn" id="emojiToggleBtn" type="button" title="Emojis">😊</button>
+        <label class="chip-btn" title="Attach media">
+          📎 <input type="file" id="mediaInput" accept="*/*,.apk,.pdf,.zip,.rar,.7z,.doc,.docx,.xls,.xlsx,.csv,.txt" hidden />
+        </label>
+        <button class="chip-btn" id="recBtn" type="button" title="Voice note">🎙️</button>
+        <input id="msgInput" type="text" placeholder="Message…" autocomplete="off" />
+        <button class="send-btn" id="sendBtn" type="button">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="emoji-popover" id="emojiPopover">
+    <emoji-picker id="emojiPicker" class="dark"></emoji-picker>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="modeLoginBtn" type="button">Sign In</button>
+        <button class="btn-secondary" id="modeSignupBtn" type="button">Create Account</button>
+      </div>
+      <input id="authHandle" type="text" placeholder="@handle (e.g. @alice)" />
+      <input id="authName" type="text" placeholder="Display name (for sign up)" />
+      <input id="authPin" type="password" placeholder="4+ digit PIN or password" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeAuthBtn" type="button">Cancel</button>
+        <button class="btn-primary" id="submitAuthBtn" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <strong>Share Message</strong>
+      <div id="sharePreview" class="card" style="font-size:13px;"></div>
+      <select id="shareTargetType">
+        <option value="public">Inside: Public Chat</option>
+        <option value="dm">Inside: Direct Message</option>
+        <option value="channel">Inside: Channel Drop</option>
+      </select>
+      <input id="shareRecipient" type="text" placeholder="Recipient @handle (for DM) or channel name" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="shareInternalBtn" type="button">Forward In-App</button>
+        <button class="btn-secondary" id="shareNativeBtn" type="button">Share / Copy</button>
+        <button class="btn-primary" id="shareWaBtn" type="button">WhatsApp</button>
+      </div>
+      <button class="btn-secondary" id="closeShareBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- APK Download Modal -->
+  <div class="modal-backdrop" id="apkModal">
+    <div class="modal">
+      <strong>HustleGram Android APK</strong>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Save your release <strong>.apk</strong> URL in Supabase <code>site_controls.apk_url</code> (or paste a GitHub Releases link below) so users can download it directly.
+      </p>
+      <input id="apkUrlInput" type="url" placeholder="https://github.com/.../releases/download/.../HustleGram.apk" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="saveApkUrlBtn" type="button">Save APK Link</button>
+        <a class="btn-primary" id="downloadApkLink" href="#" download style="text-decoration:none;display:inline-flex;align-items:center;">Download APK</a>
+      </div>
+      <button class="btn-secondary" id="closeApkBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Permissions Modal -->
+  <div class="modal-backdrop" id="permsModal">
+    <div class="modal">
+      <strong>App Permissions</strong>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        If Android/Chrome blocks microphone or camera access, tap <strong>Site settings → Microphone/Camera → Allow</strong> in your browser menu, then test again.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="testMicBtn" type="button">Test Mic</button>
+        <button class="btn-primary" id="closePermsBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import "https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.2/index.js";
+
+    const SUPABASE_URL = "https://ipgmhvdacbhvvnvcwdhr.supabase.co";
+    const SUPABASE_ANON_KEY = "REPLACE_WITH_YOUR_SUPABASE_ANON_KEY";
+    const BASE_URL = "https://takerfast07-dot.github.io/";
+    const BUCKET = "hustlegram-media";
+    const SESSION_KEY = "hg_session_v12";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false }
+    });
+
+    const normHandle = (h = "") => String(h).trim().toLowerCase().replace(/^@+/, "");
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const st = {
+      tab: "public",
+      user: null,
+      messages: [],
+      directMessages: [],
+      channels: [],
+      channelDrops: [],
+      statuses: [],
+      controls: { pinned: "Welcome to HustleGram!", call_room: "HustleGramLounge30", apk_url: "" },
+      dmPeer: "",
+      shareTargetMsg: null,
+      authMode: "login",
+      callMode: null
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function isMine(row) {
+      const mine = normHandle(st.user?.handle);
+      const author = normHandle(row?.handle || row?.sender_handle);
+      return Boolean(mine && author && mine === author);
+    }
+
+    function saveSession(user) {
+      st.user = user;
+      if (user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      else sessionStorage.removeItem(SESSION_KEY);
+      updateAuthUI();
+    }
+
+    function clearLocalAccountState() {
+      st.directMessages = [];
+      st.dmPeer = "";
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById("authBtn");
+      const badge = document.getElementById("sessionBadge");
+      if (st.user) {
+        btn.textContent = "Sign Out";
+        badge.textContent = `@${normHandle(st.user.handle)}`;
+      } else {
+        btn.textContent = "Sign In";
+        badge.textContent = "Guest";
+      }
+    }
+
+    // ---- Auth against Supabase profiles ----
+    async function handleAuthSubmit() {
+      const handle = normHandle(document.getElementById("authHandle").value);
+      const displayName = (document.getElementById("authName").value || handle).trim();
+      const pin = document.getElementById("authPin").value;
+
+      if (!handle || pin.length < 4) {
+        toast("Enter a @handle and at least 4 characters for PIN/password.");
+        return;
+      }
+      const pinHash = await sha256(`${handle}:${pin}`);
+
+      try {
+        if (st.authMode === "signup") {
+          const { data: existing } = await sb.from("profiles").select("id").eq("handle", handle).maybeSingle();
+          if (existing) {
+            toast("That @handle is already taken. Choose another.");
+            return;
+          }
+          const { data, error } = await sb
+            .from("profiles")
+            .insert({ handle, display_name: displayName || handle, pin_hash: pinHash })
+            .select()
+            .single();
+          if (error) throw error;
+          clearLocalAccountState();
+          saveSession(data);
+          document.getElementById("authModal").classList.remove("open");
+          await syncAll();
+    const sharedMsgId = new URLSearchParams(location.search).get("msg");
+    if (sharedMsgId) {
+      const target = st.messages.find(m => String(m.id) === String(sharedMsgId));
+      if (target) toast(`Shared message from @${normHandle(target.handle)}`);
+    }
+          toast(`Account @${handle} created.`);
+        } else {
+          const { data, error } = await sb.from("profiles").select("*").eq("handle", handle).maybeSingle();
+          if (error) throw error;
+          if (!data || data.pin_hash !== pinHash) {
+            toast("Invalid @handle or PIN.");
+            return;
+          }
+          clearLocalAccountState();
+          saveSession(data);
+          document.getElementById("authModal").classList.remove("open");
+          await syncAll();
+    const sharedMsgId = new URLSearchParams(location.search).get("msg");
+    if (sharedMsgId) {
+      const target = st.messages.find(m => String(m.id) === String(sharedMsgId));
+      if (target) toast(`Shared message from @${normHandle(target.handle)}`);
+    }
+          toast(`Signed in as @${handle}.`);
+        }
+      } catch (err) {
+        toast(err.message || "Auth failed.");
+      }
+    }
+
+    // ---- Sync & Realtime ----
+    function mergeById(existing, incoming) {
+      const map = new Map();
+      for (const item of existing) map.set(String(item.id), { ...item });
+      for (const item of incoming) {
+        const copy = { ...item };
+        delete copy.mine; // never trust stale local mine flags
+        map.set(String(copy.id), copy);
+      }
+      return Array.from(map.values()).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+    }
+
+    async function syncAll() {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const [mRes, dmRes, chRes, dropRes, stRes, ctrlRes] = await Promise.all([
+          sb.from("messages").select("*").order("created_at", { ascending: true }).limit(200),
+          st.user
+            ? sb.from("direct_messages").select("*").or(`sender_handle.eq.${normHandle(st.user.handle)},recipient_handle.eq.${normHandle(st.user.handle)}`).order("created_at", { ascending: true }).limit(200)
+            : Promise.resolve({ data: [] }),
+          sb.from("channels").select("*").order("created_at", { ascending: false }).limit(50),
+          sb.from("channel_drops").select("*").order("created_at", { ascending: false }).limit(100),
+          sb.from("statuses").select("*").order("created_at", { ascending: false }).limit(50),
+          sb.from("site_controls").select("*").limit(5)
+        ]);
+        if (mRes.data) st.messages = mergeById(st.messages, mRes.data);
+        if (dmRes.data) st.directMessages = mergeById([], dmRes.data);
+        if (chRes.data) st.channels = chRes.data;
+        if (dropRes.data) st.channelDrops = dropRes.data;
+        if (stRes.data) st.statuses = stRes.data;
+        if (ctrlRes.data?.[0]) st.controls = { ...st.controls, ...ctrlRes.data[0] };
+        statusEl.textContent = "Live";
+        render();
+      } catch {
+        statusEl.textContent = "Offline";
+      }
+    }
+
+    function subscribeRealtime() {
+      sb.channel("hg-realtime-v12")
+        .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, syncAll)
+        .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages" }, syncAll)
+        .on("postgres_changes", { event: "*", schema: "public", table: "channels" }, syncAll)
+        .on("postgres_changes", { event: "*", schema: "public", table: "channel_drops" }, syncAll)
+        .on("postgres_changes", { event: "*", schema: "public", table: "statuses" }, syncAll)
+        .on("postgres_changes", { event: "*", schema: "public", table: "site_controls" }, syncAll)
+        .subscribe();
+    }
+
+    // ---- Sending & Media ----
+    async function sendMessage(text, extra = {}) {
+      if (!st.user) {
+        document.getElementById("authModal").classList.add("open");
+        toast("Sign in or create an account first.");
+        return;
+      }
+      const clean = (text || "").trim();
+      if (!clean && !extra.media_url) return;
+
+      const handle = normHandle(st.user.handle);
+      const payload = {
+        handle,
+        display_name: st.user.display_name || handle,
+        avatar_url: st.user.avatar_url || "",
+        text: clean,
+        media_url: extra.media_url || "",
+        media_type: extra.media_type || "",
+        forwarded_from: extra.forwarded_from || "",
+        reactions: {}
+      };
+
+      if (st.tab === "dms") {
+        const peer = normHandle(extra.recipient_handle || st.dmPeer || prompt("Recipient @handle:"));
+        if (!peer) return;
+        st.dmPeer = peer;
+        const { error } = await sb.from("direct_messages").insert({
+          sender_handle: handle,
+          recipient_handle: peer,
+          text: clean,
+          media_url: payload.media_url,
+          media_type: payload.media_type,
+          forwarded_from: payload.forwarded_from
+        });
+        if (error) return toast(error.message);
+      } else if (st.tab === "channels") {
+        const channelId = st.channels[0]?.id || null;
+        const { error } = await sb.from("channel_drops").insert({
+          channel_id: channelId,
+          handle,
+          text: clean,
+          media_url: payload.media_url,
+          forwarded_from: payload.forwarded_from
+        });
+        if (error) return toast(error.message);
+      } else if (st.tab === "statuses") {
+        const { error } = await sb.from("statuses").insert({
+          handle,
+          display_name: payload.display_name,
+          text: clean,
+          media_url: payload.media_url
+        });
+        if (error) return toast(error.message);
+      } else {
+        const { error } = await sb.from("messages").insert(payload);
+        if (error) return toast(error.message);
+      }
+      await syncAll();
+    const sharedMsgId = new URLSearchParams(location.search).get("msg");
+    if (sharedMsgId) {
+      const target = st.messages.find(m => String(m.id) === String(sharedMsgId));
+      if (target) toast(`Shared message from @${normHandle(target.handle)}`);
+    }
+    }
+
+    async function uploadMedia(file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${normHandle(st.user?.handle || "anon")}/${Date.now()}-${safeName}`;
+      const contentType = file.type || (safeName.toLowerCase().endsWith(".apk") ? "application/vnd.android.package-archive" : "application/octet-stream");
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { upsert: false, contentType });
+      if (error) throw error;
+      const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+      return { media_url: data.publicUrl, media_type: contentType };
+    }
+
+    // Voice recording
+    let recorder = null, recChunks = [];
+    async function toggleRecord() {
+      const btn = document.getElementById("recBtn");
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+        btn.classList.remove("rec-active");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => recChunks.push(e.data);
+        recorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recChunks, { type: "audio/webm" });
+          const file = new File([blob], `voice-${Date.now()}.webm`, { type: "audio/webm" });
+          toast("Uploading voice note…");
+          const uploaded = await uploadMedia(file);
+          await sendMessage("🎙️ Voice note", uploaded);
+        };
+        recorder.start();
+        btn.classList.add("rec-active");
+        toast("Recording… tap 🎙️ again to send.");
+      } catch {
+        document.getElementById("permsModal").classList.add("open");
+      }
+    }
+
+    // ---- Reactions & Sharing ----
+    async function toggleReaction(msg, emoji) {
+      if (st.tab !== "public") return;
+      const current = { ...(msg.reactions || {}) };
+      const who = normHandle(st.user?.handle || "guest");
+      const list = new Set(current[emoji] || []);
+      if (list.has(who)) list.delete(who); else list.add(who);
+      current[emoji] = Array.from(list);
+      await sb.from("messages").update({ reactions: current }).eq("id", msg.id);
+      await syncAll();
+    const sharedMsgId = new URLSearchParams(location.search).get("msg");
+    if (sharedMsgId) {
+      const target = st.messages.find(m => String(m.id) === String(sharedMsgId));
+      if (target) toast(`Shared message from @${normHandle(target.handle)}`);
+    }
+    }
+
+    function openShareModal(msg) {
+      st.shareTargetMsg = msg;
+      document.getElementById("sharePreview").textContent = `"${msg.text || "Media"}" — @${normHandle(msg.handle || msg.sender_handle || "user")}`;
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function buildExternalShare(msg) {
+      const url = `${BASE_URL}?msg=${encodeURIComponent(msg.id || "")}`;
+      const author = normHandle(msg.handle || msg.sender_handle || "user");
+      const text = `"${msg.text || "Media"}" — @${author} on HustleGram`;
+      return { url, text };
+    }
+
+    // ---- Rendering ----
+    function renderMessageRow(m) {
+      const mine = isMine(m);
+      const author = normHandle(m.handle || m.sender_handle || "user");
+      const displayName = m.display_name || `@${author}`;
+      const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      const reactions = m.reactions || {};
+
+      let mediaHtml = "";
+      if (m.media_url) {
+        const lowerUrl = String(m.media_url).toLowerCase();
+        const mime = String(m.media_type || "").toLowerCase();
+        const isApk = mime.includes("android.package-archive") || lowerUrl.endsWith(".apk");
+        const isAudio = mime.startsWith("audio/") || lowerUrl.endsWith(".webm") || lowerUrl.endsWith(".mp3") || lowerUrl.endsWith(".m4a") || lowerUrl.endsWith(".ogg");
+        const isVideo = mime.startsWith("video/") || lowerUrl.endsWith(".mp4") || lowerUrl.endsWith(".mov");
+        const isImage = !isApk && (mime.startsWith("image/") || /\.(png|jpe?g|gif|webp)(\?|$)/i.test(lowerUrl));
+        const fileName = decodeURIComponent((lowerUrl.split("/").pop() || "attachment").split("?")[0]);
+        if (isAudio) {
+          mediaHtml = `<audio controls src="${esc(m.media_url)}" style="max-width:100%"></audio>`;
+        } else if (isVideo) {
+          mediaHtml = `<video controls src="${esc(m.media_url)}" style="max-width:100%;border-radius:10px"></video>`;
+        } else if (isImage) {
+          mediaHtml = `<img src="${esc(m.media_url)}" alt="attachment" style="max-width:100%;border-radius:10px" />`;
+        } else {
+          mediaHtml = `
+            <a class="file-card" href="${esc(m.media_url)}" download="${esc(fileName)}" target="_blank" rel="noopener noreferrer">
+              <div class="file-card-meta">
+                <span class="file-name">${isApk ? "📦 " : "📎 "}${esc(fileName)}</span>
+                <span class="file-sub">${isApk ? "Android APK package" : esc(m.media_type || "File attachment")}</span>
+              </div>
+              <span class="dl-pill">Download</span>
+            </a>
+          `;
+        }
+      }
+
+      const reactHtml = Object.entries(reactions)
+        .filter(([, users]) => Array.isArray(users) && users.length > 0)
+        .map(([emo, users]) => `<button class="react-chip" data-react="${esc(emo)}" data-id="${esc(m.id)}">${emo} ${users.length}</button>`)
+        .join("");
+
+      return `
+        <div class="msg-row ${mine ? "mine" : "theirs"}">
+          <div class="msg-bubble">
+            <div class="msg-meta">
+              <span class="msg-author">
+                <span class="avatar-mini">${m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="" />` : esc(author.slice(0,2).toUpperCase())}</span>
+                ${esc(displayName)} @${esc(author)}
+              </span>
+              <span class="msg-actions">
+                <button class="icon-btn" data-react-open="${esc(m.id)}" title="React">➕</button>
+                <button class="icon-btn" data-share-id="${esc(m.id)}" title="Share">↗</button>
+              </span>
+            </div>
+            ${m.forwarded_from ? `<div class="forwarded-tag">Forwarded from @${esc(m.forwarded_from)}</div>` : ""}
+            ${mediaHtml}
+            ${m.text ? `<div>${esc(m.text)}</div>` : ""}
+            <div class="msg-footer">
+              <div class="reactions">${reactHtml}</div>
+              <span>${esc(time)} ${mine ? "✓✓" : ""}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const feed = document.getElementById("feed");
+      document.getElementById("pinText").textContent = st.controls?.pinned || "Welcome to HustleGram!";
+      const dmBar = document.getElementById("dmBar");
+      dmBar.style.display = st.tab === "dms" ? "flex" : "none";
+      const me = normHandle(st.user?.handle);
+      const unread = me
+        ? st.directMessages.filter(d => normHandle(d.recipient_handle) === me && !d.read_at).length
+        : 0;
+      document.getElementById("dmUnread").textContent = String(unread);
+
+      if (st.tab === "calls") {
+        const room = encodeURIComponent(st.controls?.call_room || "HustleGramLounge30");
+        const mode = st.callMode === "voice" ? "&config.startWithVideoMuted=true" : "";
+        feed.innerHTML = `
+          <div class="card">
+            <strong>30-Member Conference Room</strong>
+            <div id="jitsiBox">
+              <iframe src="https://meet.jit.si/${room}#config.prejoinPageEnabled=false${mode}" allow="camera; microphone; fullscreen; display-capture"></iframe>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (st.tab === "statuses") {
+        feed.innerHTML = st.statuses.length
+          ? st.statuses.map(s => `<div class="card"><strong>@${esc(s.handle)}</strong><div>${esc(s.text || "")}</div></div>`).join("")
+          : `<div class="card">No statuses yet. Type one below and tap Send.</div>`;
+        return;
+      }
+
+      if (st.tab === "channels") {
+        feed.innerHTML = st.channelDrops.length
+          ? st.channelDrops.map(renderMessageRow).join("")
+          : `<div class="card">No channel drops yet.</div>`;
+        return;
+      }
+
+      const peer = normHandle(st.dmPeer);
+      const list = st.tab === "dms"
+        ? (peer
+            ? st.directMessages.filter(d => normHandle(d.sender_handle) === peer || normHandle(d.recipient_handle) === peer)
+            : st.directMessages)
+        : st.messages;
+      feed.innerHTML = list.length
+        ? list.map(renderMessageRow).join("")
+        : `<div class="card">${st.tab === "dms" ? "Sign in to view or send DMs." : "No messages yet."}</div>`;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    // ---- Events ----
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        st.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("msgInput");
+      const val = inp.value;
+      inp.value = "";
+      await sendMessage(val);
+    });
+    document.getElementById("msgInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("sendBtn").click();
+    });
+
+    document.querySelectorAll(".quick-msg").forEach(btn => {
+      btn.addEventListener("click", () => sendMessage(btn.dataset.q));
+    });
+
+    document.getElementById("mediaInput").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        toast("Uploading file…");
+        const uploaded = await uploadMedia(file);
+        await sendMessage(file.name, uploaded);
+      } catch (err) {
+        toast(err.message || "Upload failed. Check hustlegram-media bucket policies.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("recBtn").addEventListener("click", toggleRecord);
+
+    // Emoji picker
+    const emojiPopover = document.getElementById("emojiPopover");
+    document.getElementById("emojiToggleBtn").addEventListener("click", () => emojiPopover.classList.toggle("open"));
+    document.getElementById("emojiPicker").addEventListener("emoji-click", e => {
+      const inp = document.getElementById("msgInput");
+      inp.value += e.detail.unicode;
+      inp.focus();
+      emojiPopover.classList.remove("open");
+    });
+
+    // Feed delegation (reactions + share)
+    document.getElementById("feed").addEventListener("click", async e => {
+      const peer = normHandle(st.dmPeer);
+      const list = st.tab === "dms"
+        ? (peer
+            ? st.directMessages.filter(d => normHandle(d.sender_handle) === peer || normHandle(d.recipient_handle) === peer)
+            : st.directMessages)
+        : st.messages;
+      const shareBtn = e.target.closest("[data-share-id]");
+      if (shareBtn) {
+        const msg = list.find(x => String(x.id) === shareBtn.dataset.shareId);
+        if (msg) openShareModal(msg);
+        return;
+      }
+      const reactChip = e.target.closest("[data-react]");
+      if (reactChip) {
+        const msg = list.find(x => String(x.id) === reactChip.dataset.id);
+        if (msg) await toggleReaction(msg, reactChip.dataset.react);
+        return;
+      }
+      const reactOpen = e.target.closest("[data-react-open]");
+      if (reactOpen) {
+        const msg = list.find(x => String(x.id) === reactOpen.dataset.reactOpen);
+        if (msg) await toggleReaction(msg, "🔥");
+      }
+    });
+
+    document.getElementById("dmPeerSetBtn").addEventListener("click", () => {
+      st.dmPeer = normHandle(document.getElementById("dmPeerInput").value);
+      document.getElementById("dmPeerInput").value = st.dmPeer ? `@${st.dmPeer}` : "";
+      render();
+    });
+
+    // Auth modal controls
+    document.getElementById("authBtn").addEventListener("click", () => {
+      if (st.user) {
+        saveSession(null);
+        clearLocalAccountState();
+        render();
+        toast("Signed out.");
+      } else {
+        document.getElementById("authModal").classList.add("open");
+      }
+    });
+    document.getElementById("closeAuthBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
+    document.getElementById("modeLoginBtn").addEventListener("click", () => { st.authMode = "login"; toast("Sign In mode"); });
+    document.getElementById("modeSignupBtn").addEventListener("click", () => { st.authMode = "signup"; toast("Create Account mode"); });
+    document.getElementById("submitAuthBtn").addEventListener("click", handleAuthSubmit);
+
+    // Share modal controls
+    document.getElementById("closeShareBtn").addEventListener("click", () => document.getElementById("shareModal").classList.remove("open"));
+    document.getElementById("shareInternalBtn").addEventListener("click", async () => {
+      const msg = st.shareTargetMsg;
+      if (!msg) return;
+      const type = document.getElementById("shareTargetType").value;
+      const recipient = normHandle(document.getElementById("shareRecipient").value);
+      const prevTab = st.tab;
+      st.tab = type === "dm" ? "dms" : type === "channel" ? "channels" : "public";
+      await sendMessage(msg.text || "Shared media", {
+        media_url: msg.media_url,
+        media_type: msg.media_type,
+        forwarded_from: normHandle(msg.handle || msg.sender_handle || "user"),
+        recipient_handle: recipient
+      });
+      st.tab = prevTab;
+      document.getElementById("shareModal").classList.remove("open");
+      toast("Forwarded inside HustleGram.");
+    });
+    document.getElementById("shareNativeBtn").addEventListener("click", async () => {
+      const msg = st.shareTargetMsg;
+      if (!msg) return;
+      const { text, url } = buildExternalShare(msg);
+      if (navigator.share) {
+        await navigator.share({ title: "HustleGram", text, url });
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast("Copied link & quote.");
+      }
+    });
+    document.getElementById("shareWaBtn").addEventListener("click", () => {
+      const msg = st.shareTargetMsg;
+      if (!msg) return;
+      const { text, url } = buildExternalShare(msg);
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text} — ${url}`)}`, "_blank", "noopener,noreferrer");
+    });
+
+    // APK modal controls
+    const apkModal = document.getElementById("apkModal");
+    const apkUrlInput = document.getElementById("apkUrlInput");
+    const downloadApkLink = document.getElementById("downloadApkLink");
+    function syncApkLink() {
+      const url = (st.controls?.apk_url || localStorage.getItem("hg_apk_url") || "").trim();
+      apkUrlInput.value = url;
+      downloadApkLink.href = url || "#";
+      downloadApkLink.style.opacity = url ? "1" : "0.5";
+    }
+    document.getElementById("apkBtn").addEventListener("click", () => {
+      syncApkLink();
+      apkModal.classList.add("open");
+    });
+    document.getElementById("closeApkBtn").addEventListener("click", () => apkModal.classList.remove("open"));
+    document.getElementById("saveApkUrlBtn").addEventListener("click", async () => {
+      const url = apkUrlInput.value.trim();
+      localStorage.setItem("hg_apk_url", url);
+      st.controls.apk_url = url;
+      syncApkLink();
+      if (st.controls?.id) {
+        await sb.from("site_controls").update({ apk_url: url }).eq("id", st.controls.id);
+      }
+      toast(url ? "APK download link saved." : "APK link cleared.");
+    });
+    downloadApkLink.addEventListener("click", e => {
+      if (!downloadApkLink.href || downloadApkLink.href.endsWith("#")) {
+        e.preventDefault();
+        toast("Add a GitHub Releases .apk URL first.");
+      }
+    });
+
+    // Permissions & Calls
+    document.getElementById("permsBtn").addEventListener("click", () => document.getElementById("permsModal").classList.add("open"));
+    document.getElementById("closePermsBtn").addEventListener("click", () => document.getElementById("permsModal").classList.remove("open"));
+    document.getElementById("testMicBtn").addEventListener("click", async () => {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        toast("Microphone permission granted.");
+      } catch {
+        toast("Microphone still blocked in browser settings.");
+      }
+    });
+    document.getElementById("voiceCallBtn").addEventListener("click", () => { st.callMode = "voice"; st.tab = "calls"; render(); });
+    document.getElementById("videoCallBtn").addEventListener("click", () => { st.callMode = "video"; st.tab = "calls"; render(); });
+
+    // Init
+    const savedSession = sessionStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      try { saveSession(JSON.parse(savedSession)); } catch { saveSession(null); }
+    }
+    updateAuthUI();
+    subscribeRealtime();
+    await syncAll();
+    const sharedMsgId = new URLSearchParams(location.search).get("msg");
+    if (sharedMsgId) {
+      const target = st.messages.find(m => String(m.id) === String(sharedMsgId));
+      if (target) toast(`Shared message from @${normHandle(target.handle)}`);
+    }
+  </script>
+</body>
+</html>
